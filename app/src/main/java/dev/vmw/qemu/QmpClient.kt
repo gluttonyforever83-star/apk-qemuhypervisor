@@ -44,7 +44,7 @@ class QmpClient(private val sockPath: String) : AutoCloseable {
                 if (j.has("error")) error(j.getJSONObject("error").getString("desc"))
                 res = j
             }
-            res
+            res!!
         }
     }
     suspend fun hmp(cmd: String): String = exec("human-monitor-command", JSONObject().put("command-line", cmd)).optString("return")

@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun Chips(label: String, opts: List<String>, sel: String, on: (String) -> Unit) {
     Text(label, style = MaterialTheme.typography.labelLarge)
     Row(Modifier.horizontalScroll(rememberScrollState())) { opts.forEach { FilterChip(sel == it, { on(it) }, { Text(it) }, Modifier.padding(end = 6.dp)) } }
