@@ -104,9 +104,12 @@ enum class Scale(val label: String, val q: String) { Fit("Вписать", "resi
             AndroidView(factory = { c -> WebView(c).apply {
                 settings.javaScriptEnabled = true; settings.domStorageEnabled = true
                 settings.allowFileAccess = true; settings.allowFileAccessFromFileURLs = true; settings.allowUniversalAccessFromFileURLs = true
+                val loader = androidx.webkit.WebViewAssetLoader.Builder()
+                    .addPathHandler("/assets/", androidx.webkit.WebViewAssetLoader.AssetsPathHandler(c)).build()
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                 webViewClient = object : WebViewClient() {
-                    override fun onReceivedError(v: WebView?, r: android.webkit.WebResourceRequest?, e: android.webkit.WebResourceError?) {
-                        if (r?.isForMainFrame == true) v?.postDelayed({ v.loadUrl(url(vm, scale)) }, 1500) } } // ждём пока QEMU поднимет websocket
+                    override fun shouldInterceptRequest(v: WebView, r: android.webkit.WebResourceRequest) = loader.shouldInterceptRequest(r.url)
+                }
                 loadUrl(url(vm, scale)); web = this } }, modifier = Modifier.fillMaxSize())
             if (touchpad) {
                 Box(Modifier.fillMaxSize().pointerInput(Unit) { detectDragGestures { c, d -> c.consume(); q { mouseRel(d.x.toInt() * 2, d.y.toInt() * 2) } } }
@@ -120,4 +123,4 @@ enum class Scale(val label: String, val q: String) { Fit("Вписать", "resi
         }
     }
 }
-private fun url(vm: Vm, s: Scale) = "file:///android_asset/novnc/vnc.html?host=127.0.0.1&port=${vm.wsPort}&autoconnect=true&${s.q}&reconnect=true&show_dot=true"
+private fun url(vm: Vm, s: Scale) = "https://appassets.androidplatform.net/assets/novnc/vnc.html?host=127.0.0.1&port=${vm.wsPort}&autoconnect=true&${s.q}&reconnect=true&show_dot=true"

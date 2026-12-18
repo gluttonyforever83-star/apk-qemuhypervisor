@@ -3,8 +3,9 @@ import dev.vmw.data.Vm
 import java.io.File
 
 object QemuArgs {
-    fun build(vm: Vm, qmpSock: String, fwDir: File): List<String> {
+    fun build(vm: Vm, qmpSock: String, fwDir: File, shareDir: File): List<String> {
         val a = mutableListOf<String>()
+        a += listOf("-L", shareDir.path)
         a += listOf("-machine", "${vm.chipset},accel=tcg", "-accel", "tcg,thread=multi")
         a += listOf("-cpu", "max", "-smp", vm.cpus.toString(), "-m", vm.ramMb.toString(), "-name", vm.name)
         if (vm.uefi) {
